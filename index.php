@@ -44,12 +44,19 @@ Kirby::plugin('floriankarsten/plausible', [
                     }
                     $cacheMinutes = $kirby->option('floriankarsten.plausible.proxy.cache', 60 * 24); // default to 24 hours
                     $script = $kirby->cache('floriankarsten.plausible')->getOrSet('script', function () use ($scriptUrl) {
-                        $response = Remote::get($scriptUrl);
+                        try {
+                            $response = Remote::get($scriptUrl);
+                        } catch (Throwable) {
+                            return null;
+                        }
                         if ($response->code() === 200) {
                             return $response->content();
                         }
                         return null;
                     }, $cacheMinutes);
+                    if ($script === null) {
+                        return new Response('Could not fetch Plausible script.', 'text/plain', 502);
+                    }
                     return new Response($script, 'application/javascript', 200, [
                         'Cache-Control' => 'public, max-age=' . ($cacheMinutes * 60),
                     ]);
@@ -66,16 +73,20 @@ Kirby::plugin('floriankarsten/plausible', [
                     $visitor = $kirby->visitor();
                     $scriptHost = $kirby->option('floriankarsten.plausible.proxy.plausibleEndpoint', 'https://plausible.io');
                     $plausibleEndpoint = rtrim($scriptHost, '/') . '/api/event';
-                    $response = Remote::request($plausibleEndpoint, [
-                        'method' => 'POST',
-                        'agent' => $visitor->userAgent(),
-                        'headers' => [
-                            'X-Forwarded-For' => $visitor->ip(),
-                            'Content-Type' => 'text/plain',
-                        ],
-                        'data' => $request->body()->contents(),
-                    ]);
-                    return new Response($response->content(), 'application/json', $response->code());
+                    try {
+                        $response = Remote::request($plausibleEndpoint, [
+                            'method' => 'POST',
+                            'agent' => $visitor->userAgent(),
+                            'headers' => [
+                                'X-Forwarded-For' => $visitor->ip(),
+                                'Content-Type' => 'text/plain',
+                            ],
+                            'data' => $request->body()->contents(),
+                        ]);
+                    } catch (Throwable) {
+                        return new Response('Could not reach Plausible.', 'text/plain', 502);
+                    }
+                    return new Response($response->content() ?? '', 'application/json', $response->code() ?? 502);
                 }
             ],
         ];
