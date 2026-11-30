@@ -14,10 +14,15 @@
         }
     ],
     "require": {
-        "getkirby/composer-installer": "^1.1",
-        "getkirby/cms": "^5.0"
+        "getkirby/composer-installer": "^1.2",
+        "getkirby/cms": "^5.0 || ^6.0"
     },
     "autoload": {
+    },
+    "extra": {
+        "kirby": {
+            "compatible": "^5.0 || ^6.0"
+        }
     },
     "config": {
         "optimize-autoloader": true,

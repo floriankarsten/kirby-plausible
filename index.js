@@ -1,4 +1,4 @@
-panel.plugin("floriankarsten/plausible", {
+window.panel.plugin("floriankarsten/plausible", {
 	components: {
 		"k-plausible-view": {
 			template: `
