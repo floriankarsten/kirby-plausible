@@ -10,7 +10,6 @@ Kirby::plugin('floriankarsten/plausible', [
             return [
                 'label' => 'Analytics',
                 'icon' => 'chart',
-                'disabled' => false,
                 'menu' => true,
                 'link' => 'plausible',
                 'views' => [
